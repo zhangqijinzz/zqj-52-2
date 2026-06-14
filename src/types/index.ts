@@ -7,6 +7,14 @@ export interface Question {
   hint?: string;
 }
 
+export interface FamilyMember {
+  id: string;
+  name: string;
+  relationship: string;
+  birthYear?: string;
+  avatar?: string;
+}
+
 export interface Answer {
   id: string;
   questionId: string;
@@ -15,6 +23,7 @@ export interface Answer {
   createdAt: number;
   favorite: boolean;
   year?: string;
+  memberId?: string;
 }
 
 export interface TimelineEvent {
@@ -25,6 +34,7 @@ export interface TimelineEvent {
   people?: string;
   location?: string;
   photoIds?: string[];
+  memberId?: string;
 }
 
 export interface Photo {
@@ -36,6 +46,7 @@ export interface Photo {
   year: string;
   story: string;
   createdAt: number;
+  memberId?: string;
 }
 
 export const categoryLabels: Record<QuestionCategory, string> = {

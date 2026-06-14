@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Plus, X, Clock, MapPin, Users } from 'lucide-react';
 import Layout from '@/components/Layout';
 import TimelineNode from '@/components/TimelineNode';
+import FamilyMemberSelect from '@/components/FamilyMemberSelect';
+import UnassignedBanner from '@/components/UnassignedBanner';
 import { useStore } from '@/store/useStore';
 import type { TimelineEvent } from '@/types';
 
@@ -11,6 +13,7 @@ interface EventFormData {
   description: string;
   people: string;
   location: string;
+  memberId: string | undefined;
 }
 
 const initialForm: EventFormData = {
@@ -19,6 +22,7 @@ const initialForm: EventFormData = {
   description: '',
   people: '',
   location: '',
+  memberId: undefined,
 };
 
 export default function Timeline() {
@@ -42,6 +46,7 @@ export default function Timeline() {
       description: event.description,
       people: event.people || '',
       location: event.location || '',
+      memberId: event.memberId,
     });
     setShowModal(true);
   };
@@ -52,15 +57,21 @@ export default function Timeline() {
 
     if (editingEvent) {
       updateTimelineEvent(editingEvent.id, {
-        ...formData,
+        year: formData.year,
+        title: formData.title,
+        description: formData.description,
         people: formData.people || undefined,
         location: formData.location || undefined,
+        memberId: formData.memberId,
       });
     } else {
       addTimelineEvent({
-        ...formData,
+        year: formData.year,
+        title: formData.title,
+        description: formData.description,
         people: formData.people || undefined,
         location: formData.location || undefined,
+        memberId: formData.memberId,
       });
     }
 
@@ -90,6 +101,10 @@ export default function Timeline() {
             家庭时间轴
           </h1>
           <p className="text-brown-500">按年代整理记忆，串联人生重要时刻</p>
+        </div>
+
+        <div className="max-w-2xl mx-auto mb-6">
+          <UnassignedBanner />
         </div>
 
         <div className="flex justify-center mb-10">
@@ -213,6 +228,13 @@ export default function Timeline() {
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   className="w-full px-4 py-3 rounded-xl border border-brown-200 text-brown-700 bg-white resize-none focus:outline-none focus:ring-2 focus:ring-brown-300 focus:border-transparent leading-relaxed"
                 />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-brown-700 mb-1.5">
+                  关联家庭成员
+                </label>
+                <FamilyMemberSelect value={formData.memberId} onChange={(id) => setFormData({ ...formData, memberId: id })} />
               </div>
 
               <div className="flex gap-3 pt-2">

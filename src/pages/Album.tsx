@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 type TabType = 'answers' | 'events' | 'photos';
 
 export default function Album() {
-  const { answers, timelineEvents, photos } = useStore();
+  const { answers, timelineEvents, photos, familyMembers } = useStore();
   const [selectedAnswerIds, setSelectedAnswerIds] = useState<Set<string>>(new Set());
   const [selectedEventIds, setSelectedEventIds] = useState<Set<string>>(new Set());
   const [selectedPhotoIds, setSelectedPhotoIds] = useState<Set<string>>(new Set());
@@ -420,6 +420,7 @@ export default function Album() {
                         ? selectedPhotos
                         : photos.slice(0, 4)
                     }
+                    familyMembers={familyMembers}
                   />
                 </div>
               </div>

@@ -3,11 +3,12 @@ import { Heart, RotateCcw, Edit3, ChevronDown } from 'lucide-react';
 import type { Question, Answer } from '@/types';
 import { categoryLabels, categoryColors } from '@/types';
 import { cn } from '@/lib/utils';
+import FamilyMemberSelect from './FamilyMemberSelect';
 
 interface QuestionCardProps {
   question: Question;
   existingAnswer?: Answer;
-  onSaveAnswer: (content: string, favorite: boolean, year?: string) => void;
+  onSaveAnswer: (content: string, favorite: boolean, year?: string, memberId?: string) => void;
   onToggleFavorite?: () => void;
   onDeleteAnswer?: () => void;
 }
@@ -22,13 +23,14 @@ export default function QuestionCard({
   const [answerContent, setAnswerContent] = useState(existingAnswer?.content || '');
   const [year, setYear] = useState(existingAnswer?.year || '');
   const [isFavorite, setIsFavorite] = useState(existingAnswer?.favorite || false);
+  const [memberId, setMemberId] = useState<string | undefined>(existingAnswer?.memberId);
 
   const handleFlip = () => {
     setIsFlipped(!isFlipped);
   };
 
   const handleSave = () => {
-    onSaveAnswer(answerContent, isFavorite, year || undefined);
+    onSaveAnswer(answerContent, isFavorite, year || undefined, memberId);
     setIsFlipped(false);
   };
 
@@ -133,6 +135,13 @@ export default function QuestionCard({
                 placeholder="在这里记录长辈的回答..."
                 className="flex-1 w-full px-4 py-3 rounded-xl border border-brown-200 text-brown-700 bg-white resize-none focus:outline-none focus:ring-2 focus:ring-brown-300 focus:border-transparent leading-relaxed"
               />
+
+              <div>
+                <label className="block text-xs font-medium text-brown-500 mb-1.5">
+                  关联家庭成员
+                </label>
+                <FamilyMemberSelect value={memberId} onChange={setMemberId} />
+              </div>
             </div>
 
             <div className="mt-4 flex gap-3">

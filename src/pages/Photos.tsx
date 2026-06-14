@@ -2,6 +2,8 @@ import { useState, useRef } from 'react';
 import { Upload, X, Users, MapPin, Calendar, BookOpen, Trash2 } from 'lucide-react';
 import Layout from '@/components/Layout';
 import PhotoCard from '@/components/PhotoCard';
+import FamilyMemberSelect from '@/components/FamilyMemberSelect';
+import UnassignedBanner from '@/components/UnassignedBanner';
 import { useStore } from '@/store/useStore';
 import type { Photo } from '@/types';
 
@@ -12,6 +14,7 @@ interface PhotoFormData {
   year: string;
   story: string;
   dataUrl: string;
+  memberId: string | undefined;
 }
 
 const initialForm: PhotoFormData = {
@@ -21,6 +24,7 @@ const initialForm: PhotoFormData = {
   year: '',
   story: '',
   dataUrl: '',
+  memberId: undefined,
 };
 
 export default function Photos() {
@@ -57,6 +61,7 @@ export default function Photos() {
       year: photo.year,
       story: photo.story,
       dataUrl: photo.dataUrl,
+      memberId: photo.memberId,
     });
     setShowModal(true);
   };
@@ -67,11 +72,22 @@ export default function Photos() {
 
     if (editingPhoto) {
       updatePhoto(editingPhoto.id, {
-        ...formData,
+        title: formData.title,
+        people: formData.people,
+        location: formData.location,
+        year: formData.year,
+        story: formData.story,
+        memberId: formData.memberId,
       });
     } else {
       addPhoto({
-        ...formData,
+        title: formData.title,
+        people: formData.people,
+        location: formData.location,
+        year: formData.year,
+        story: formData.story,
+        dataUrl: formData.dataUrl,
+        memberId: formData.memberId,
       });
     }
 
@@ -101,6 +117,10 @@ export default function Photos() {
             照片配文
           </h1>
           <p className="text-brown-500">为老照片添加故事，让影像不再沉默</p>
+        </div>
+
+        <div className="max-w-2xl mx-auto mb-6">
+          <UnassignedBanner />
         </div>
 
         <div className="flex justify-center mb-10">
@@ -252,6 +272,13 @@ export default function Photos() {
                     onChange={(e) => setFormData({ ...formData, story: e.target.value })}
                     className="w-full px-4 py-3 rounded-xl border border-brown-200 text-brown-700 bg-white resize-none focus:outline-none focus:ring-2 focus:ring-brown-300 focus:border-transparent leading-relaxed"
                   />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-brown-700 mb-1.5">
+                    关联家庭成员
+                  </label>
+                  <FamilyMemberSelect value={formData.memberId} onChange={(id) => setFormData({ ...formData, memberId: id })} />
                 </div>
 
                 <div className="flex gap-3 pt-2">

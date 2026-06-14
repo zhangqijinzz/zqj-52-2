@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from 'react-router-dom';
-import { Home, HelpCircle, Clock, Image, BookOpen, ChevronLeft } from 'lucide-react';
+import { Home, HelpCircle, Clock, Image, BookOpen, ChevronLeft, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navItems = [
@@ -7,6 +7,7 @@ const navItems = [
   { path: '/questions', label: '回忆题库', icon: HelpCircle },
   { path: '/timeline', label: '时间轴', icon: Clock },
   { path: '/photos', label: '照片配文', icon: Image },
+  { path: '/members', label: '家庭成员', icon: Users },
   { path: '/album', label: '回忆册', icon: BookOpen },
 ];
 

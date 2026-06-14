@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { Answer, TimelineEvent, Photo, QuestionCategory } from '@/types';
+import type { Answer, TimelineEvent, Photo, FamilyMember, QuestionCategory } from '@/types';
 import { storage, generateId } from '@/utils/storage';
 import { questions } from '@/data/questions';
 
@@ -7,6 +7,7 @@ interface AppState {
   answers: Answer[];
   timelineEvents: TimelineEvent[];
   photos: Photo[];
+  familyMembers: FamilyMember[];
   currentCategory: QuestionCategory | 'all';
 
   setCategory: (category: QuestionCategory | 'all') => void;
@@ -24,13 +25,20 @@ interface AppState {
   updatePhoto: (id: string, updates: Partial<Photo>) => void;
   deletePhoto: (id: string) => void;
 
+  addFamilyMember: (member: Omit<FamilyMember, 'id'>) => void;
+  updateFamilyMember: (id: string, updates: Partial<FamilyMember>) => void;
+  deleteFamilyMember: (id: string) => void;
+
+  getUnassignedCount: () => { answers: number; events: number; photos: number };
+
   getQuestions: () => typeof questions;
 }
 
-export const useStore = create<AppState>((set) => ({
+export const useStore = create<AppState>((set, get) => ({
   answers: storage.get<Answer[]>('answers', []),
   timelineEvents: storage.get<TimelineEvent[]>('timelineEvents', []),
   photos: storage.get<Photo[]>('photos', []),
+  familyMembers: storage.get<FamilyMember[]>('familyMembers', []),
   currentCategory: 'all',
 
   setCategory: (category) => set({ currentCategory: category }),
@@ -137,6 +145,57 @@ export const useStore = create<AppState>((set) => ({
       storage.set('photos', photos);
       return { photos };
     });
+  },
+
+  addFamilyMember: (member) => {
+    const newMember: FamilyMember = {
+      ...member,
+      id: generateId(),
+    };
+    set((state) => {
+      const familyMembers = [...state.familyMembers, newMember];
+      storage.set('familyMembers', familyMembers);
+      return { familyMembers };
+    });
+  },
+
+  updateFamilyMember: (id, updates) => {
+    set((state) => {
+      const familyMembers = state.familyMembers.map((m) =>
+        m.id === id ? { ...m, ...updates } : m
+      );
+      storage.set('familyMembers', familyMembers);
+      return { familyMembers };
+    });
+  },
+
+  deleteFamilyMember: (id) => {
+    set((state) => {
+      const familyMembers = state.familyMembers.filter((m) => m.id !== id);
+      const answers = state.answers.map((a) =>
+        a.memberId === id ? { ...a, memberId: undefined } : a
+      );
+      const timelineEvents = state.timelineEvents.map((e) =>
+        e.memberId === id ? { ...e, memberId: undefined } : e
+      );
+      const photos = state.photos.map((p) =>
+        p.memberId === id ? { ...p, memberId: undefined } : p
+      );
+      storage.set('familyMembers', familyMembers);
+      storage.set('answers', answers);
+      storage.set('timelineEvents', timelineEvents);
+      storage.set('photos', photos);
+      return { familyMembers, answers, timelineEvents, photos };
+    });
+  },
+
+  getUnassignedCount: () => {
+    const state = get();
+    return {
+      answers: state.answers.filter((a) => !a.memberId).length,
+      events: state.timelineEvents.filter((e) => !e.memberId).length,
+      photos: state.photos.filter((p) => !p.memberId).length,
+    };
   },
 
   getQuestions: () => questions,

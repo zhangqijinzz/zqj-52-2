@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { HelpCircle, Clock, Image, BookOpen, Sparkles, Heart, Camera } from 'lucide-react';
+import { HelpCircle, Clock, Image, BookOpen, Sparkles, Heart, Camera, Users, AlertTriangle } from 'lucide-react';
 import Layout from '@/components/Layout';
 import { useStore } from '@/store/useStore';
 
@@ -29,6 +29,14 @@ const features = [
     bgColor: 'bg-rose-50',
   },
   {
+    path: '/members',
+    title: '家庭成员',
+    description: '管理成员信息，为每段记忆找到归属',
+    icon: Users,
+    color: 'from-violet-400 to-purple-500',
+    bgColor: 'bg-violet-50',
+  },
+  {
     path: '/album',
     title: '回忆册导出',
     description: '一键生成长图，永久保存家庭记忆',
@@ -39,12 +47,15 @@ const features = [
 ];
 
 export default function Home() {
-  const { answers, timelineEvents, photos } = useStore();
+  const { answers, timelineEvents, photos, familyMembers, getUnassignedCount } = useStore();
+  const unassigned = getUnassignedCount();
+  const totalUnassigned = unassigned.answers + unassigned.events + unassigned.photos;
 
   const stats = [
     { label: '已记录回答', value: answers.length, icon: Sparkles },
     { label: '时间事件', value: timelineEvents.length, icon: Clock },
     { label: '照片故事', value: photos.length, icon: Camera },
+    { label: '家庭成员', value: familyMembers.length, icon: Users },
   ];
 
   return (
@@ -66,7 +77,7 @@ export default function Home() {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-16 max-w-4xl mx-auto">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-8 max-w-4xl mx-auto">
           {stats.map((stat, index) => (
             <div
               key={stat.label}
@@ -82,7 +93,24 @@ export default function Home() {
           ))}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">
+        {totalUnassigned > 0 && familyMembers.length > 0 && (
+          <div className="max-w-4xl mx-auto mb-8">
+            <Link
+              to="/members"
+              className="flex items-center gap-3 px-5 py-3.5 bg-amber-50 border border-amber-200 rounded-2xl hover:bg-amber-100 transition-colors"
+            >
+              <AlertTriangle className="w-5 h-5 text-amber-500 flex-shrink-0" />
+              <div className="flex-1">
+                <p className="text-sm font-medium text-amber-800">
+                  有 {totalUnassigned} 条数据未关联家庭成员
+                </p>
+                <p className="text-xs text-amber-600">点击此处前往补全归属信息</p>
+              </div>
+            </Link>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
           {features.map((feature, index) => (
             <Link
               key={feature.path}

@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { Shuffle, Filter, Heart, BookOpen } from 'lucide-react';
 import Layout from '@/components/Layout';
 import QuestionCard from '@/components/QuestionCard';
+import UnassignedBanner from '@/components/UnassignedBanner';
 import { useStore } from '@/store/useStore';
 import { getQuestionsByCategory, getRandomQuestion } from '@/data/questions';
 import { categoryLabels, type QuestionCategory } from '@/types';
@@ -56,12 +57,12 @@ export default function Questions() {
     setRandomQuestion({ id: q.id, visible: true });
   };
 
-  const handleSaveAnswer = (questionId: string, questionContent: string, content: string, favorite: boolean, year?: string) => {
+  const handleSaveAnswer = (questionId: string, questionContent: string, content: string, favorite: boolean, year?: string, memberId?: string) => {
     const existing = answerMap.get(questionId);
     if (existing) {
-      useStore.getState().updateAnswer(existing.id, { content, favorite, year });
+      useStore.getState().updateAnswer(existing.id, { content, favorite, year, memberId });
     } else {
-      addAnswer({ questionId, questionContent, content, favorite, year });
+      addAnswer({ questionId, questionContent, content, favorite, year, memberId });
     }
   };
 
@@ -75,6 +76,10 @@ export default function Questions() {
           <p className="text-brown-500">
             选择一个主题，或随机抽取一个问题，开始今天的故事采集
           </p>
+        </div>
+
+        <div className="max-w-2xl mx-auto mb-6">
+          <UnassignedBanner />
         </div>
 
         <div className="flex flex-wrap gap-3 justify-center mb-6">
